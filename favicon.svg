@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c2552f"/><stop offset="1" stop-color="#f6b18d"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <rect x="12" y="18" width="40" height="29" rx="4" fill="#fffdf8"/>
+  <path d="M13 20 L32 34 L51 20" fill="none" stroke="#c2552f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="38" r="8" fill="#c2552f"/>
+  <text x="32" y="42.5" font-size="10" font-weight="700" text-anchor="middle" fill="#fffdf8" font-family="sans-serif">축</text>
+</svg>

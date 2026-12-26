@@ -1,0 +1,17 @@
+{
+  "name": "경조사비 나침반 — 축의금·조의금 적정액 계산기",
+  "short_name": "경조사비",
+  "description": "친구 결혼식 축의금, 장례식 조의금, 돌잔치 얼마가 적당할까요? 관계·참석 여부·동행 인원·식대를 넣으면 2026년 조사 기준으로 적정 금액과 근거를 알려 드려요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7F2",
+  "theme_color": "#FBF7F2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
