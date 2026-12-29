@@ -35,7 +35,8 @@ VERIFY_CODE = "mgAqCzNkf-Hafx-MFRhesnmiX5JUXHTx2pTtI01GIb0"
 GC_SRC = "//gc.zgo.at/count.js"
 GC_DATA = "https://koreansumilim.goatcounter.com/count"
 STORAGE_KEY = "kj_gift_compass_v1"
-DISCLOSURE = "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+COUPANG_URL = "https://link.coupang.com/a/jRMyL4dpC0?subid=webtool"
 FINDER = "https://koreansumilim.github.io/ai-income-finder/"
 
 BUNDLED_LIBS = "/workspace/.local/chromium-deps/root/usr/lib/x86_64-linux-gnu"
@@ -198,15 +199,16 @@ def run():
               not re.search(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', html_no_gc)
               and "fonts.googleapis" not in html and "cdn." not in html)
         anchors = re.findall(r'<a [^>]*href="(http[^"]*)"[^>]*>', html)
-        check("only_finder_anchor", "본문 외부 링크는 AI 부수익 진단기 배너 1개만", anchors == [FINDER], anchors)
+        check("only_finder_anchor", "본문 외부 링크는 AI 부수익 진단기 배너 1개 + 쿠팡 슬롯 1개", sorted(anchors) == sorted([FINDER, COUPANG_URL]), anchors)
         check("finder_banner", "AI 부수익 진단기 배너: #ai-kit-banner · target=_blank rel=noopener · 문구",
               'id="ai-kit-banner"' in html and f'href="{FINDER}" target="_blank" rel="noopener"' in html
               and "AI 부수익" in html and "1분 무료 진단 해보기" in html)
         check("adsense_removed", "AdSense placeholder 슬롯·data-ad-slot 0건", "data-ad-slot" not in html and "AdSense" not in html)
-        check("coupang_hidden", "쿠팡 파트너스 슬롯 hidden · 링크 placeholder 없음",
-              'data-aff-slot="coupang-1" aria-label="쿠팡 파트너스 추천 상품" hidden' in html
-              and "link.coupang.com" not in html)
-        check("disclosure_kept", "쿠팡 파트너스 대가성 문구 유지", DISCLOSURE in html)
+        check("coupang_slot_active", "쿠팡 파트너스 슬롯 활성: ?subid=webtool 링크 · rel(noopener sponsored) · GoatCounter 클릭 ID",
+              'data-aff-slot="coupang-1" aria-label="쿠팡 파트너스 추천 상품">' in html
+              and f'href="{COUPANG_URL}"' in html
+              and 'target="_blank" rel="noopener sponsored" data-goatcounter-click="coupang:gyeongjosa-calc-bottom"' in html)
+        check("disclosure_kept", "쿠팡 파트너스 공식 대가성 문구 유지", DISCLOSURE in html and html.count(DISCLOSURE) == 1)
         check("disclaimer", "면책 문구 유지 — 참고용 안내이며 공식 기준이 아님",
               "참고용 안내이며 공식 기준이 아닙니다." in html and "공식 정답은 없지만" in html)
         check("sources", "조사 출처 유지: NH농협은행·가연·조선일보·틸리언 프로·인크루트·한국소비자원·신한은행",
@@ -334,7 +336,11 @@ def run():
             # 레이아웃·슬롯·배너
             sw = pg.evaluate("document.documentElement.scrollWidth"); iw = pg.evaluate("window.innerWidth")
             check("run_mobile_hscroll", "모바일 390 가로 스크롤 0", sw <= iw, f"{sw}/{iw}")
-            check("run_coupang_hidden_ui", "쿠팡 슬롯 화면에 미노출", not pg.locator('[data-aff-slot="coupang-1"]').is_visible())
+            check("run_coupang_slot_ui", "쿠팡 슬롯 화면 노출 · ?subid=webtool 링크 · 대가성 문구",
+                  pg.locator('[data-aff-slot="coupang-1"]').is_visible()
+                  and pg.locator('[data-aff-slot="coupang-1"] a.aff-card').get_attribute("href") == COUPANG_URL
+                  and pg.locator('[data-aff-slot="coupang-1"] a.aff-card').get_attribute("data-goatcounter-click") == "coupang:gyeongjosa-calc-bottom"
+                  and DISCLOSURE in pg.inner_text('[data-aff-slot="coupang-1"]'))
             check("run_no_ad_visible", "화면에 '광고 자리'·TODO 텍스트 없음",
                   "광고 자리" not in pg.inner_text("body") and "TODO" not in pg.inner_text("body"))
             check("run_ai_banner_visible", "AI 부수익 진단기 배너 노출 · href/rel/target",
